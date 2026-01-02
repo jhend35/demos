@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Skillmasters Coach Dashboard (Mock)</title>
+  <style>
+    :root{
+      --bg:#0b0c12;
+      --panel:#14162a;
+      --panel2:#101226;
+      --border:rgba(255,255,255,.08);
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.62);
+      --muted2:rgba(255,255,255,.45);
+      --accent:#ff8a00;     /* orange */
+      --accent2:#3b82f6;    /* blue */
+      --good:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --shadow: 0 18px 40px rgba(0,0,0,.55);
+      --radius:14px;
+      --radius2:18px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:
+        radial-gradient(1200px 700px at 70% -10%, rgba(59,130,246,.22), transparent 60%),
+        radial-gradient(900px 600px at 15% 10%, rgba(255,138,0,.14), transparent 55%),
+        linear-gradient(180deg, #0a0b10, #06070b 55%, #05060a);
+      color:var(--text);
+    }
+
+    .app{display:flex; min-height:100vh;}
+
+    /* Sidebar */
+    .sidebar{
+      width:280px;
+      background: linear-gradient(180deg, rgba(20,22,42,.95), rgba(14,16,30,.95));
+      border-right:1px solid var(--border);
+      padding:18px 16px;
+      position:sticky;
+      top:0;
+      height:100vh;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 10px 16px;
+      border-bottom:1px solid var(--border);
+      margin-bottom:16px;
+    }
+    .logoMark{
+      width:34px;height:34px;border-radius:10px;
+      background: linear-gradient(135deg, rgba(255,138,0,.95), rgba(255,138,0,.45));
+      display:grid;place-items:center;
+      box-shadow:0 10px 22px rgba(255,138,0,.14);
+      font-weight:800;
+    }
+    .brandTitle{
+      display:flex; flex-direction:column; line-height:1.05;
+    }
+    .brandTitle .name{font-weight:800; letter-spacing:.3px}
+    .brandTitle .sub{font-size:12px; color:var(--muted); margin-top:3px}
+
+    .navSection{margin-top:14px}
+    .navLabel{
+      font-size:12px;
+      color:var(--muted2);
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      padding:10px 10px 6px;
+    }
+    .nav a{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 10px;
+      border-radius:12px;
+      text-decoration:none;
+      color:var(--text);
+      opacity:.9;
+      transition:.15s ease;
+    }
+    .nav a:hover{background:rgba(255,255,255,.05)}
+    .nav a.active{
+      background:rgba(59,130,246,.12);
+      border:1px solid rgba(59,130,246,.22);
+    }
+    .ico{
+      width:18px;height:18px; opacity:.9;
+      display:inline-grid;place-items:center;
+      border-radius:6px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      font-size:12px;
+    }
+
+    .userFooter{
+      position:absolute;
+      bottom:14px;
+      left:16px;
+      right:16px;
+      border-top:1px solid var(--border);
+      padding-top:14px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .avatar{
+      width:36px;height:36px;border-radius:14px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.18), transparent 55%),
+                  linear-gradient(135deg, rgba(59,130,246,.45), rgba(255,138,0,.35));
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .userMeta{display:flex;flex-direction:column}
+    .userMeta .u{font-weight:700; font-size:13px}
+    .userMeta .r{font-size:12px; color:var(--muted)}
+
+    /* Main */
+    .main{
+      flex:1;
+      padding:26px 28px 34px;
+    }
+    .topbar{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:18px;
+      margin-bottom:18px;
+    }
+    h1{
+      margin:0;
+      font-size:34px;
+      letter-spacing:-.02em;
+    }
+    .subtitle{
+      margin-top:6px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .topActions{
+      display:flex; gap:10px; align-items:center;
+    }
+    .btn{
+      cursor:pointer;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      font-weight:650;
+      font-size:13px;
+      transition:.15s ease;
+      box-shadow: 0 10px 22px rgba(0,0,0,.22);
+      white-space:nowrap;
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.07)}
+    .btn.primary{
+      border-color: rgba(255,138,0,.30);
+      background: linear-gradient(135deg, rgba(255,138,0,.26), rgba(255,138,0,.10));
+      box-shadow: 0 14px 28px rgba(255,138,0,.12);
+    }
+
+    /* Grid layout */
+    .grid{
+      display:grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap:18px;
+    }
+    .full{grid-column:1 / -1}
+    .row2{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:18px;
+    }
+
+    /* Cards */
+    .card{
+      background: linear-gradient(180deg, rgba(20,22,42,.92), rgba(13,15,28,.92));
+      border:1px solid var(--border);
+      border-radius: var(--radius2);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .cardHeader{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:16px 18px 12px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      background: linear-gradient(180deg, rgba(255,255,255,.03), transparent);
+    }
+    .cardTitle{
+      display:flex; align-items:center; gap:10px;
+      font-weight:800;
+      font-size:18px;
+      letter-spacing:-.01em;
+    }
+    .cardTitle .badgeIcon{
+      width:26px; height:26px;
+      border-radius:10px;
+      display:grid; place-items:center;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      font-size:12px;
+    }
+    .cardHeader a.link{
+      color:var(--accent);
+      text-decoration:none;
+      font-weight:750;
+      font-size:13px;
+      opacity:.95;
+    }
+    .cardHeader a.link:hover{opacity:1; text-decoration:underline}
+    .cardBody{padding:14px 18px 18px;}
+
+    /* Priority recruits table */
+    .table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0 10px;
+    }
+    .table th{
+      text-align:left;
+      font-size:12px;
+      color:var(--muted2);
+      font-weight:700;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      padding:0 12px 6px;
+    }
+    .row{
+      background: rgba(255,255,255,.035);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px;
+      overflow:hidden;
+    }
+    .table td{
+      padding:12px;
+      vertical-align:middle;
+      font-size:13px;
+      border-top:1px solid rgba(255,255,255,.00);
+    }
+    .player{
+      display:flex; align-items:center; gap:10px;
+    }
+    .pIcon{
+      width:34px;height:34px;border-radius:14px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.14), transparent 55%),
+                  linear-gradient(135deg, rgba(59,130,246,.25), rgba(255,138,0,.18));
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .pMeta{display:flex;flex-direction:column; line-height:1.05}
+    .pMeta .pn{font-weight:800}
+    .pMeta .pp{font-size:12px; color:var(--muted)}
+    .pill{
+      display:inline-flex; align-items:center; gap:6px;
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      font-weight:750;
+      white-space:nowrap;
+    }
+    .pill.watching{border-color: rgba(59,130,246,.25); background: rgba(59,130,246,.10)}
+    .pill.contacted{border-color: rgba(255,138,0,.30); background: rgba(255,138,0,.12)}
+    .pill.identified{border-color: rgba(255,255,255,.14); background: rgba(255,255,255,.04)}
+    .pill.offered{border-color: rgba(34,197,94,.28); background: rgba(34,197,94,.10)}
+    .why{
+      font-size:12px; color:var(--muted);
+    }
+    .videoBtn{
+      display:inline-grid;
+      place-items:center;
+      width:34px;height:34px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      cursor:pointer;
+      transition:.15s ease;
+    }
+    .videoBtn:hover{transform: translateY(-1px); background: rgba(255,255,255,.07)}
+    .metricLine{
+      display:flex; align-items:center; gap:10px;
+      margin-top:6px;
+    }
+    .meter{
+      flex:1;
+      height:8px;
+      border-radius:999px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.06);
+      overflow:hidden;
+    }
+    .fill{
+      height:100%;
+      width:70%;
+      background: linear-gradient(90deg, rgba(255,138,0,.0), rgba(255,138,0,.55));
+    }
+    .pct{
+      font-size:12px;
+      color:var(--muted);
+      font-weight:750;
+      width:44px;
+      text-align:right;
+    }
+    .smallDim{color:var(--muted); font-size:12px}
+
+    /* Action center */
+    .actionItem{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.035);
+      margin-bottom:10px;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+    .actionItem:hover{transform: translateY(-1px); background: rgba(255,255,255,.05)}
+    .actionLeft{display:flex; align-items:center; gap:10px}
+    .dot{
+      width:10px;height:10px;border-radius:999px;
+      background: rgba(255,255,255,.20);
+      box-shadow:0 0 0 4px rgba(255,255,255,.05);
+    }
+    .dot.good{background: rgba(34,197,94,.9); box-shadow:0 0 0 4px rgba(34,197,94,.12)}
+    .dot.warn{background: rgba(245,158,11,.95); box-shadow:0 0 0 4px rgba(245,158,11,.12)}
+    .dot.bad{background: rgba(239,68,68,.95); box-shadow:0 0 0 4px rgba(239,68,68,.12)}
+    .actionTitle{font-weight:800}
+    .actionDesc{font-size:12px;color:var(--muted); margin-top:2px}
+    .count{
+      font-weight:900;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      min-width:40px;
+      text-align:center;
+    }
+
+    /* Snapshot tiles */
+    .tiles{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:12px;
+    }
+    .tile{
+      padding:14px 14px;
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.035);
+      box-shadow: 0 12px 26px rgba(0,0,0,.35);
+    }
+    .tile .label{
+      color: rgba(255,138,0,.95);
+      font-weight:850;
+      font-size:12px;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+    .tile .value{
+      margin-top:6px;
+      font-size:28px;
+      font-weight:950;
+      letter-spacing:-.02em;
+    }
+    .tile .delta{
+      margin-top:6px;
+      font-size:12px;
+      color: var(--muted);
+    }
+
+    /* Recently added list */
+    .listItem{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.035);
+      margin-bottom:10px;
+    }
+    .listLeft{display:flex; gap:10px}
+    .source{
+      font-size:11px;
+      font-weight:800;
+      padding:5px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      white-space:nowrap;
+    }
+    .source.skill{border-color: rgba(59,130,246,.25); background: rgba(59,130,246,.10)}
+    .source.event{border-color: rgba(245,158,11,.25); background: rgba(245,158,11,.10)}
+    .source.ref{border-color: rgba(34,197,94,.22); background: rgba(34,197,94,.09)}
+    .kicker{color:var(--muted); font-size:12px; margin-top:2px}
+    .miniActions{display:flex; gap:8px; margin-top:8px}
+    .miniBtn{
+      font-size:12px;
+      font-weight:800;
+      padding:7px 10px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      cursor:pointer;
+      transition:.15s ease;
+    }
+    .miniBtn:hover{transform: translateY(-1px); background: rgba(255,255,255,.07)}
+
+    /* Search card */
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-bottom:12px;
+    }
+    label{font-size:12px; color:var(--muted2); letter-spacing:.08em; text-transform:uppercase; font-weight:750}
+    input, select{
+      width:100%;
+      padding:11px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      color:var(--text);
+      outline:none;
+    }
+    input:focus, select:focus{
+      border-color: rgba(255,138,0,.35);
+      box-shadow: 0 0 0 4px rgba(255,138,0,.12);
+    }
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .help{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:8px;
+      line-height:1.4;
+    }
+
+    /* Modal */
+    .modalBackdrop{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:50;
+    }
+    .modal{
+      width:min(760px, 100%);
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(20,22,42,.98), rgba(10,12,22,.98));
+      box-shadow: 0 24px 70px rgba(0,0,0,.75);
+      overflow:hidden;
+    }
+    .modalHead{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 16px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .modalHead .title{font-weight:900}
+    .close{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color:var(--text);
+      border-radius:12px;
+      padding:8px 10px;
+      cursor:pointer;
+      font-weight:850;
+    }
+    .modalBody{padding:16px}
+    .videoMock{
+      width:100%;
+      aspect-ratio: 16/9;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.10);
+      background:
+        radial-gradient(500px 220px at 30% 20%, rgba(59,130,246,.25), transparent 60%),
+        radial-gradient(420px 260px at 70% 50%, rgba(255,138,0,.18), transparent 62%),
+        rgba(255,255,255,.04);
+      display:grid;
+      place-items:center;
+      color: rgba(255,255,255,.80);
+      font-weight:900;
+      letter-spacing:.03em;
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px){
+      .grid{grid-template-columns: 1fr;}
+      .row2{grid-template-columns: 1fr;}
+      .tiles{grid-template-columns: repeat(3, 1fr);}
+    }
+    @media (max-width: 880px){
+      .sidebar{display:none}
+      .main{padding:22px 14px 30px}
+      .tiles{grid-template-columns: repeat(2, 1fr);}
+      .grid2{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logoMark">S</div>
+        <div class="brandTitle">
+          <div class="name">SKILLMASTERS</div>
+          <div class="sub">Coach Recruiting</div>
+        </div>
+      </div>
+
+      <div class="navSection">
+        <div class="navLabel">Coach</div>
+        <nav class="nav">
+          <a class="active" href="#"><span class="ico">🏠</span> Dashboard</a>
+          <a href="#"><span class="ico">👥</span> Recruits</a>
+          <a href="#"><span class="ico">🧩</span> Pipeline</a>
+          <a href="#"><span class="ico">🔎</span> Search</a>
+          <a href="#"><span class="ico">📅</span> Events</a>
+          <a href="#"><span class="ico">⚙️</span> Settings</a>
+        </nav>
+      </div>
+
+      <div class="userFooter">
+        <div class="avatar"></div>
+        <div class="userMeta">
+          <div class="u">Jacob Henderson</div>
+          <div class="r">Head Coach</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1>Dashboard</h1>
+          <div class="subtitle">Recruiting Overview</div>
+        </div>
+        <div class="topActions">
+          <button class="btn" type="button" onclick="toast('Opening saved filters…')">Saved Views</button>
+          <button class="btn primary" type="button" onclick="openAddExternal()">+ Add External Player</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <!-- Priority Recruits -->
+        <section class="card full">
+          <div class="cardHeader">
+            <div class="cardTitle">
+              <span class="badgeIcon">⭐</span>
+              Priority Recruits
+            </div>
+            <a class="link" href="#" onclick="toast('Showing all priority recruits…'); return false;">View All Priority Recruits</a>
+          </div>
+          <div class="cardBody">
+            <table class="table" aria-label="Priority recruits">
+              <thead>
+                <tr>
+                  <th style="width:38%">Player</th>
+                  <th style="width:25%">Key Metric</th>
+                  <th style="width:17%">Status</th>
+                  <th style="width:14%">Why now</th>
+                  <th style="width:6%">Video</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row">
+                  <td>
+                    <div class="player">
+                      <div class="pIcon"></div>
+                      <div class="pMeta">
+                        <div class="pn">Alex Martinez</div>
+                        <div class="pp">CM · 2026 · ECNL</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div><strong>Work Rate</strong> <span class="smallDim">/ 82nd %</span></div>
+                    <div class="metricLine">
+                      <div class="meter"><div class="fill" style="width:82%"></div></div>
+                      <div class="pct">82%</div>
+                    </div>
+                  </td>
+                  <td><span class="pill watching">Watching</span></td>
+                  <td class="why">Metrics ↑ last 30d</td>
+                  <td><button class="videoBtn" onclick="openVideo('Alex Martinez')">🎥</button></td>
+                </tr>
+
+                <tr class="row">
+                  <td>
+                    <div class="player">
+                      <div class="pIcon"></div>
+                      <div class="pMeta">
+                        <div class="pn">Jordan Lee</div>
+                        <div class="pp">CB · 2025 · MLS Next</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div><strong>1v1 Defending</strong> <span class="smallDim">/ Above Level</span></div>
+                    <div class="metricLine">
+                      <div class="meter"><div class="fill" style="width:76%"></div></div>
+                      <div class="pct">76%</div>
+                    </div>
+                  </td>
+                  <td><span class="pill contacted">Contacted</span></td>
+                  <td class="why">Follow-up due</td>
+                  <td><button class="videoBtn" onclick="openVideo('Jordan Lee')">🎥</button></td>
+                </tr>
+
+                <tr class="row">
+                  <td>
+                    <div class="player">
+                      <div class="pIcon"></div>
+                      <div class="pMeta">
+                        <div class="pn">Sam O’Brien</div>
+                        <div class="pp">W · 2027 · GA</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div><strong>Explosiveness</strong> <span class="smallDim">/ Trending ↑</span></div>
+                    <div class="metricLine">
+                      <div class="meter"><div class="fill" style="width:68%"></div></div>
+                      <div class="pct">68%</div>
+                    </div>
+                  </td>
+                  <td><span class="pill identified">Identified</span></td>
+                  <td class="why">New data added</td>
+                  <td><button class="videoBtn" onclick="openVideo('Sam O’Brien')">🎥</button></td>
+                </tr>
+
+                <tr class="row">
+                  <td>
+                    <div class="player">
+                      <div class="pIcon"></div>
+                      <div class="pMeta">
+                        <div class="pn">Maya Chen</div>
+                        <div class="pp">9 · 2026 · Referral</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div><strong>Shot Quality</strong> <span class="smallDim">/ 74th %</span></div>
+                    <div class="metricLine">
+                      <div class="meter"><div class="fill" style="width:74%"></div></div>
+                      <div class="pct">74%</div>
+                    </div>
+                  </td>
+                  <td><span class="pill offered">Offered</span></td>
+                  <td class="why">Visit scheduled</td>
+                  <td><button class="videoBtn" onclick="openVideo('Maya Chen')">🎥</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Second row: Action Center + Snapshot -->
+        <section class="row2 full">
+          <!-- Action Center -->
+          <div class="card">
+            <div class="cardHeader">
+              <div class="cardTitle">
+                <span class="badgeIcon">✅</span>
+                Action Center
+              </div>
+              <a class="link" href="#" onclick="toast('Opening Action Center view…'); return false;">View Details</a>
+            </div>
+            <div class="cardBody">
+              <div class="actionItem" onclick="toast('Showing follow-ups due…')">
+                <div class="actionLeft">
+                  <div class="dot warn"></div>
+                  <div>
+                    <div class="actionTitle">Follow-Ups Due</div>
+                    <div class="actionDesc">Contacted/Watched recruits with no recent interaction</div>
+                  </div>
+                </div>
+                <div class="count">2</div>
+              </div>
+
+              <div class="actionItem" onclick="toast('Showing stalled recruits…')">
+                <div class="actionLeft">
+                  <div class="dot warn"></div>
+                  <div>
+                    <div class="actionTitle">Stalled Recruits</div>
+                    <div class="actionDesc">Players stuck in the same stage for 30+ days</div>
+                  </div>
+                </div>
+                <div class="count">3</div>
+              </div>
+
+              <div class="actionItem" onclick="toast('Showing new players to review…')">
+                <div class="actionLeft">
+                  <div class="dot bad"></div>
+                  <div>
+                    <div class="actionTitle">New Players to Review</div>
+                    <div class="actionDesc">Recently added Skillmasters or external prospects</div>
+                  </div>
+                </div>
+                <div class="count">4</div>
+              </div>
+
+              <div class="actionItem" onclick="toast('Showing recruits missing info…')">
+                <div class="actionLeft">
+                  <div class="dot warn"></div>
+                  <div>
+                    <div class="actionTitle">Missing Critical Info</div>
+                    <div class="actionDesc">Missing video, status, or evaluation notes</div>
+                  </div>
+                </div>
+                <div class="count">2</div>
+              </div>
+
+              <div class="help">Tip: This area should surface <strong>exceptions</strong> (risk + urgency), not create busywork.</div>
+            </div>
+          </div>
+
+          <!-- Recruiting Snapshot -->
+          <div class="card">
+            <div class="cardHeader">
+              <div class="cardTitle">
+                <span class="badgeIcon">📊</span>
+                Recruiting Snapshot
+              </div>
+              <a class="link" href="#" onclick="toast('Opening pipeline…'); return false;">View Pipeline</a>
+            </div>
+            <div class="cardBody">
+              <div class="tiles">
+                <div class="tile">
+                  <div class="label">Identified</div>
+                  <div class="value">34</div>
+                  <div class="delta">↑ 6 this month</div>
+                </div>
+                <div class="tile">
+                  <div class="label">Watching</div>
+                  <div class="value">18</div>
+                  <div class="delta">↑ 2 this month</div>
+                </div>
+                <div class="tile">
+                  <div class="label">Contacted</div>
+                  <div class="value">9</div>
+                  <div class="delta">—</div>
+                </div>
+                <div class="tile">
+                  <div class="label">Visited</div>
+                  <div class="value">4</div>
+                  <div class="delta">↑ 1 this month</div>
+                </div>
+                <div class="tile">
+                  <div class="label">Offered</div>
+                  <div class="value">2</div>
+                  <div class="delta">—</div>
+                </div>
+                <div class="tile">
+                  <div class="label">Committed</div>
+                  <div class="value">1</div>
+                  <div class="delta">↑ 1 this month</div>
+                </div>
+              </div>
+              <div class="help">Optional filters: grad year · position · recruiting class focus.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Third row: Recently Added + Search/Add -->
+        <section class="row2 full">
+          <!-- Recently Added -->
+          <div class="card">
+            <div class="cardHeader">
+              <div class="cardTitle">
+                <span class="badgeIcon">🆕</span>
+                Recently Added Recruits
+              </div>
+              <a class="link" href="#" onclick="toast('Opening recent recruits…'); return false;">View All</a>
+            </div>
+            <div class="cardBody">
+              <div class="listItem">
+                <div class="listLeft">
+                  <div class="pIcon"></div>
+                  <div>
+                    <div style="font-weight:900">Ava Robinson <span class="smallDim">· GK · 2026</span></div>
+                    <div class="kicker">Added 2 hours ago</div>
+                    <div class="miniActions">
+                      <button class="miniBtn" onclick="toast('Add note for Ava…')">Add Note</button>
+                      <button class="miniBtn" onclick="toast('Assign status for Ava…')">Assign Status</button>
+                      <button class="miniBtn" onclick="openVideo('Ava Robinson')">Video</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="source skill">🔷 Skillmasters</div>
+              </div>
+
+              <div class="listItem">
+                <div class="listLeft">
+                  <div class="pIcon"></div>
+                  <div>
+                    <div style="font-weight:900">Noah Patel <span class="smallDim">· FB · 2025</span></div>
+                    <div class="kicker">Added yesterday · Missing status</div>
+                    <div class="miniActions">
+                      <button class="miniBtn" onclick="toast('Add note for Noah…')">Add Note</button>
+                      <button class="miniBtn" onclick="toast('Assign status for Noah…')">Assign Status</button>
+                      <button class="miniBtn" onclick="toast('Attach video for Noah…')">Attach Video</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="source event">📍 Event</div>
+              </div>
+
+              <div class="listItem">
+                <div class="listLeft">
+                  <div class="pIcon"></div>
+                  <div>
+                    <div style="font-weight:900">Lina Gomez <span class="smallDim">· W · 2027</span></div>
+                    <div class="kicker">Added 3 days ago · Referral from club coach</div>
+                    <div class="miniActions">
+                      <button class="miniBtn" onclick="toast('Add note for Lina…')">Add Note</button>
+                      <button class="miniBtn" onclick="toast('Assign status for Lina…')">Assign Status</button>
+                      <button class="miniBtn" onclick="openVideo('Lina Gomez')">Video</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="source ref">✅ Referral</div>
+              </div>
+
+              <div class="help">This list should include both Skillmasters-tracked players and externally added prospects.</div>
+            </div>
+          </div>
+
+          <!-- Search & Add -->
+          <div class="card">
+            <div class="cardHeader">
+              <div class="cardTitle">
+                <span class="badgeIcon">🔎</span>
+                Search & Add
+              </div>
+              <a class="link" href="#" onclick="openAddExternal(); return false;">Add External Player</a>
+            </div>
+            <div class="cardBody">
+              <div class="field">
+                <label for="q">Search players</label>
+                <input id="q" placeholder="Search by name, club, grad year…" />
+              </div>
+
+              <div class="grid2">
+                <div class="field">
+                  <label for="pos">Position</label>
+                  <select id="pos">
+                    <option value="">Any</option>
+                    <option>GK</option>
+                    <option>CB</option>
+                    <option>FB</option>
+                    <option>CM</option>
+                    <option>W</option>
+                    <option>9</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="year">Grad year</label>
+                  <select id="year">
+                    <option value="">Any</option>
+                    <option>2025</option>
+                    <option selected>2026</option>
+                    <option>2027</option>
+                    <option>2028</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="status">Recruiting status</label>
+                <select id="status">
+                  <option value="">Any</option>
+                  <option>Identified</option>
+                  <option selected>Watching</option>
+                  <option>Contacted</option>
+                  <option>Visited</option>
+                  <option>Offered</option>
+                </select>
+              </div>
+
+              <button class="btn" style="width:100%" onclick="toast('Searching… (mock)')">Search</button>
+              <button class="btn primary" style="width:100%; margin-top:10px" onclick="openAddExternal()">+ Add External Player</button>
+
+              <div class="help">Design note: keep this intentionally simple so coaches can search quickly or add a player in under a minute.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Video Modal -->
+  <div class="modalBackdrop" id="videoModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal">
+      <div class="modalHead">
+        <div class="title" id="videoTitle">Player Video</div>
+        <button class="close" onclick="closeVideo()">Close</button>
+      </div>
+      <div class="modalBody">
+        <div class="videoMock">VIDEO PLACEHOLDER</div>
+        <div class="help" style="margin-top:10px">
+          In your real product, this is where embedded video + metrics side-by-side would live.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add External Modal (light mock) -->
+  <div class="modalBackdrop" id="addModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal">
+      <div class="modalHead">
+        <div class="title">Add External Player</div>
+        <button class="close" onclick="closeAddExternal()">Close</button>
+      </div>
+      <div class="modalBody">
+        <div class="grid2">
+          <div class="field">
+            <label>Name</label>
+            <input placeholder="Player name" />
+          </div>
+          <div class="field">
+            <label>Grad year</label>
+            <select>
+              <option>2025</option><option selected>2026</option><option>2027</option><option>2028</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label>Position</label>
+            <select>
+              <option>GK</option><option>CB</option><option>FB</option><option>CM</option><option>W</option><option>9</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Source</label>
+            <select>
+              <option>Event</option><option>Referral</option><option>Transfer</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Video link</label>
+          <input placeholder="YouTube / Hudl / Vimeo URL" />
+        </div>
+
+        <div class="field">
+          <label>Initial status</label>
+          <select>
+            <option selected>Identified</option>
+            <option>Watching</option>
+            <option>Contacted</option>
+          </select>
+        </div>
+
+        <button class="btn primary" style="width:100%" onclick="toast('External player added (mock).'); closeAddExternal();">
+          Save Player
+        </button>
+
+        <div class="help" style="margin-top:10px">
+          Goal: adding an external player should take <strong>&lt; 1 minute</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simple toast -->
+  <div id="toast"
+       style="position:fixed; left:50%; bottom:18px; transform:translateX(-50%);
+              background:rgba(20,22,42,.98); border:1px solid rgba(255,255,255,.12);
+              padding:10px 12px; border-radius:14px; box-shadow:0 18px 40px rgba(0,0,0,.6);
+              color:rgba(255,255,255,.9); font-weight:750; font-size:13px; display:none; z-index:60;">
+  </div>
+
+  <script>
+    const videoModal = document.getElementById('videoModal');
+    const addModal = document.getElementById('addModal');
+    const videoTitle = document.getElementById('videoTitle');
+
+    function openVideo(name){
+      videoTitle.textContent = name + " · Video";
+      videoModal.style.display = 'flex';
+      videoModal.setAttribute('aria-hidden', 'false');
+    }
+    function closeVideo(){
+      videoModal.style.display = 'none';
+      videoModal.setAttribute('aria-hidden', 'true');
+    }
+
+    function openAddExternal(){
+      addModal.style.display = 'flex';
+      addModal.setAttribute('aria-hidden', 'false');
+    }
+    function closeAddExternal(){
+      addModal.style.display = 'none';
+      addModal.setAttribute('aria-hidden', 'true');
+    }
+
+    // click outside modal to close
+    [videoModal, addModal].forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if(e.target === modal){
+          modal.id === 'videoModal' ? closeVideo() : closeAddExternal();
+        }
+      });
+    });
+
+    // Esc key closes modals
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape'){
+        closeVideo();
+        closeAddExternal();
+      }
+    });
+
+    // Tiny toast helper
+    let toastTimer;
+    function toast(msg){
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.style.display = 'none', 1600);
+    }
+  </script>
+</body>
+</html>
